@@ -1,0 +1,52 @@
+[
+  {
+    "id": "italiana",
+    "name": "Italiana",
+    "side": "w",
+    "plan": "Ataque f7 com o bispo e coloque o rei em segurança.",
+    "line": [
+      ["e2e4", "O peão ocupa o centro, controla d5 e abre a diagonal do bispo de f1."],
+      ["e7e5", "As pretas equilibram o centro e passam a controlar d4."],
+      ["g1f3", "O cavalo sai para uma casa central e ataca o peão de e5."],
+      ["b8c6", "O cavalo preto defende e5 e também controla d4."],
+      [
+        "f1c4",
+        "Este é o lance da Italiana. O bispo mira f7, que por enquanto só o rei preto protege."
+      ],
+      ["f8c5", "As pretas fazem o mesmo do outro lado. Agora o bispo delas mira f2."],
+      [
+        "d2d3",
+        "O peão defende e4 e abre espaço para o bispo de c1. Você prepara o jogo com calma."
+      ],
+      ["g8f6", "O cavalo ataca e4. O peão de d3 já protege essa casa."],
+      [
+        "e1g1",
+        "No roque curto, o rei vai de e1 para g1 e a torre vai para f1. O rei sai do centro antes de as colunas se abrirem."
+      ]
+    ]
+  },
+  {
+    "id": "caro",
+    "name": "Caro-Kann",
+    "side": "b",
+    "plan": "Prepare d5 e desenvolva o bispo antes de fechar a diagonal.",
+    "line": [
+      ["e2e4", "As brancas ocupam o centro e controlam d5. Você vai disputar essa casa."],
+      ["c7c6", "O peão em c6 protege d5. É a preparação característica da Caro-Kann."],
+      ["d2d4", "Com dois peões lado a lado, as brancas ganham espaço no centro."],
+      ["d7d5", "Agora ataque e4. O peão de c6 pode recapturar em d5 se as brancas trocarem."],
+      ["e4e5", "As brancas escolhem a variante do avanço. O peão de e5 tira f6 do seu cavalo."],
+      [
+        "c8f5",
+        "Traga o bispo para fora antes de jogar e6. Depois disso o peão de e6 bloquearia a diagonal de saída."
+      ],
+      ["g1f3", "O cavalo branco protege os peões de d4 e e5 e prepara o roque."],
+      ["e7e6", "Reforce d5 e abra a diagonal do bispo de f8. O outro bispo já está livre em f5."],
+      ["f1e2", "As brancas tiram o bispo do caminho e ficam prontas para o roque curto."],
+      [
+        "c6c5",
+        "Ataque a base da cadeia de peões em d4. Se ela cair, o peão avançado em e5 perde um defensor."
+      ]
+    ]
+  }
+]
