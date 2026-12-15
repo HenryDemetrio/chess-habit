@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import puzzles from '../src/puzzles.json' with { type: 'json' }
 import openings from '../src/openings.json' with { type: 'json' }
 
-assert.equal(new Set(puzzles.map((p) => p.id)).size, 60)
-assert.equal(new Set(puzzles.map((p) => p.fen)).size, 60)
+assert.equal(new Set(puzzles.map((p) => p.id)).size, puzzles.length)
+assert.equal(new Set(puzzles.map((p) => p.fen)).size, puzzles.length)
+assert.ok(puzzles.length >= 150)
 let choices = 0,
   lines = 0
 for (const p of puzzles) {
@@ -49,3 +50,9 @@ console.log(
   openings.length,
   'openings OK',
 )
+for (const f of (await import('../src/finals.json', { with: { type: 'json' } })).default) {
+  const b = new Chess(f.fen)
+  assert.equal(b.move(f.move).lan, f.move)
+  if (f.id !== 'coroa') assert.ok(b.isCheckmate())
+  else assert.equal(b.get('c8').type, 'q')
+}

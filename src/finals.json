@@ -1,0 +1,5 @@
+[
+ {"id":"coroa","name":"Seu primeiro peão","fen":"8/2P4k/2K5/8/8/8/8/8 w - - 0 1","move":"c7c8q","plan":"Leve o peão à última fileira e escolha a dama.","hint":"O rei preto está longe. Avance uma casa na coluna c.","why":"Em c8 o peão vira dama. Essa troca se chama promoção. O rei em h7 está longe demais para capturar a nova dama. Uma torre também ganha, mas aqui treinamos a promoção a dama."},
+ {"id":"rainha","name":"Mate com a dama","fen":"k7/8/2K5/1Q6/8/8/8/8 w - - 0 1","move":"b5b7","plan":"Dê mate com a dama protegida pelo rei.","hint":"Seu rei em c6 protege b7. Coloque a dama nessa casa.","why":"De b7 a dama ataca o rei em a8 e cobre as saídas a7 e b8. O rei branco protege b7. Capturar a dama também é proibido, pois o rei entraria em xeque."},
+ {"id":"torre","name":"Mate com a torre","fen":"k7/8/1K6/8/8/8/8/7R w - - 0 1","move":"h1h8","plan":"O rei branco já corta as saídas pela sétima fileira. Dê xeque pela oitava.","hint":"Suba a torre até o fim da coluna h.","why":"A torre em h8 ataca toda a oitava fileira até o rei preto, inclusive b8. O rei branco já controla a7 e b7. Sem fuga, bloqueio ou captura, é mate."}
+]
