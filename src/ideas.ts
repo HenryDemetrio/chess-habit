@@ -22,7 +22,11 @@ export function question(p: Puzzle) {
     Promoção: 'Levar um peão até o fim',
     'Mate em 2': 'Forçar uma resposta e dar mate',
   }
-  const right = options[p.theme]
+  let right = options[p.theme]
+  const last = p.moves.at(-1)!.slice(2, 4)
+  if (p.moves.length === 4 && p.theme === 'Garfo') right += ' e capturar em ' + last
+  if (p.moves.length === 4 && p.theme === 'Espeto') right += ' para alcançar ' + last
+  if (p.theme === 'Promoção' && p.moves.at(-1)?.endsWith('q')) right += ' na coluna ' + last[0]
   if (!right || (p.group === 4 && !check)) return
   const distractors: Record<string, string[]> = {
     Garfo: ['Defender um alvo só', 'Buscar uma troca igual'],

@@ -39,7 +39,7 @@ function Panel({ fen, note, line, assist }: Props) {
     const rule = pawnRule(fen, question)
     const threat = /amea|ataca|perigo/i.test(question)
     let lines = saved.current
-    if (!lines.length && !rule && !new Chess(fen).isGameOver()) {
+    if (!lines.length && !rule && (!threat || online) && !new Chess(fen).isGameOver()) {
       try {
         const sf = (engine.current = new Engine())
         lines = saved.current = await sf.analyse(fen)
@@ -52,7 +52,13 @@ function Panel({ fen, note, line, assist }: Props) {
     const facts = [rule, observation(fen), explain(fen, lines[0]), note].filter(
       (s): s is string => !!s,
     )
-    let a = rule || (threat ? observation(fen) : explain(fen, lines[0]) + (note ? ' ' + note : ''))
+    const game = new Chess(fen)
+    const text = game.isCheckmate()
+      ? observation(fen)
+      : game.isDraw()
+        ? 'O jogo terminou empatado.'
+        : explain(fen, lines[0])
+    let a = rule || (threat ? observation(fen) : (note ? note + ' ' : '') + text)
     if (online && lines.length && !rule) {
       const controller = (cancel.current = new AbortController())
       const t = setTimeout(() => controller.abort(), 9500)

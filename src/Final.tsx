@@ -1,3 +1,4 @@
+import { Professor } from './Professor'
 import { useState } from 'react'
 import { ArrowRight, Lightbulb } from 'lucide-react'
 import { Board, position, describe } from './Board'
@@ -53,6 +54,7 @@ export function Final({
         <p>{done ? f.why : f.plan}</p>
         {!done && <p className="error">{error || (hint ? f.hint : '')}</p>}
       </div>
+      <Professor fen={board.fen()} note={f.why} />
       {done ? (
         <button
           className="primary"

@@ -106,6 +106,11 @@ export function Exercise({ p, missed, report, next, label }: PuzzleProps) {
     setIndex(index + 1)
   }
   const moves = position(replay.line, p.fen).history
+  const altStep = p.steps.findIndex((_, i) => replay.line[2 * i + 1] !== p.moves[2 * i + 1])
+  const branch =
+    altStep >= 0
+      ? p.steps[altStep].alts.find((a) => a.pv[0] === replay.line[2 * altStep + 1])
+      : undefined
   const correct = replay.line.every((m, i) => m === p.moves[i])
   function view(line: string[], step: number) {
     show({ line, step })
@@ -245,6 +250,23 @@ export function Exercise({ p, missed, report, next, label }: PuzzleProps) {
               <ChevronRight />
             </button>
           </div>
+          {branch && (
+            <div className="notice">
+              <strong>O que muda?</strong>
+              <p>
+                {branch.score < -29000
+                  ? 'Essa alternativa permite mate ao rival.'
+                  : branch.score < -150
+                    ? 'O rival passa a ter vantagem nesta linha.'
+                    : p.steps[altStep].best.score > 29000
+                      ? 'O mate forçado da solução escapa nesta linha.'
+                      : 'A vantagem da solução diminui. Compare a resposta do rival nas duas linhas.'}
+              </p>
+              <button className="line" onClick={() => view(p.moves, 2 * altStep + 2)}>
+                Comparar com o lance certo
+              </button>
+            </div>
+          )}
           <article>
             <h2>{p.title}</h2>
             <button className="line" onClick={() => view(p.moves, 1)}>

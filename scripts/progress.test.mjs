@@ -81,3 +81,14 @@ test('independent per-theme targets rise and fall, free training counts', () => 
     assert.equal(p.stats[id].due, gap ? offset(day, gap) : undefined)
   }
 })
+test('opening review intervals and assistance restart', async () => {
+  const { studyLine } = await import('../src/progress.ts')
+  let p = studyLine(fresh(), start, 'italiana', true)
+  assert.equal(p.practice.italiana.due, tomorrow)
+  assert.equal(streak(p, start), 1)
+  p = studyLine(p, tomorrow, 'italiana', true)
+  assert.equal(p.practice.italiana.due, offset(tomorrow, 3))
+  p = studyLine(p, offset(tomorrow, 3), 'italiana', false)
+  assert.equal(p.practice.italiana.due, offset(tomorrow, 4))
+  assert.deepEqual(decode(JSON.stringify(p)), p)
+})

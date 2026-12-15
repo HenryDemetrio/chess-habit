@@ -317,3 +317,24 @@ input[type='checkbox'] {
   text-align: left;
   color: var(--muted);
 }
+/* Keep the reserved strip opaque even while reading a long explanation. */
+.sticky {
+  bottom: 0;
+  padding-bottom: calc(12px + var(--reserve) + env(safe-area-inset-bottom));
+}
+.lesson:has(.sticky) {
+  padding-bottom: 0;
+}
+@media (max-height: 900px) {
+  .habit + .listTitle {
+    margin: 12px 1px 8px;
+  }
+  .habit + .listTitle + .list button {
+    min-height: 59px;
+    padding: 6px 0;
+  }
+  .habit + .listTitle + .list .badge {
+    width: 39px;
+    height: 39px;
+  }
+}

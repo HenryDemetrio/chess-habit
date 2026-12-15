@@ -282,3 +282,51 @@ test('professor uses a verified line, accepts a question and works without an AP
   await tap(p, 'Por que esse lance?')
   await expect(p.locator('.dialogue p')).toContainText('continuação possível', { timeout: 26000 })
 })
+test('download voices and engine on demand and decode a real recording offline', async ({
+  page: p,
+  context,
+}) => {
+  test.setTimeout(120000)
+  await ready(p)
+  await p.reload()
+  await tap(p, 'Evolução')
+  await p.getByText('Baixar vozes e motor', { exact: false }).tap()
+  await expect(p.getByText('Áudios e motor disponíveis offline nesta versão.')).toBeVisible({
+    timeout: 80000,
+  })
+  await context.setOffline(true)
+  const duration = await p.evaluate(async () => {
+    const ctx = new AudioContext()
+    const audio = await ctx.decodeAudioData(await (await fetch('/voice/coroa.mp3')).arrayBuffer())
+    await ctx.close()
+    return audio.duration
+  })
+  expect(duration).toBeGreaterThan(3)
+})
+test('V1 in progress migrates with a copy and one exercise counts for the streak', async ({
+  page: p,
+}) => {
+  await ready(p)
+  const old = {
+    version: 1,
+    days: {
+      '2026-12-14': {
+        ids: puzzles.slice(0, 5).map((x) => x.id),
+        done: [puzzles[0].id],
+        missed: [],
+      },
+    },
+    stats: { [puzzles[0].id]: { hits: 1, total: 1, last: '2026-12-14' } },
+    openings: ['italiana'],
+  }
+  await p.evaluate((data) => localStorage.setItem('chess-habit-v1', JSON.stringify(data)), old)
+  await p.reload()
+  await tap(p, 'Começar treino')
+  expect((await state(p)).version).toBe(2)
+  expect((await state(p)).stats).toEqual(old.stats)
+  expect((await state(p)).openings).toEqual(old.openings)
+  expect(await p.evaluate(() => JSON.parse(localStorage.getItem('chess-habit-v1')!))).toEqual(old)
+  await tap(p, 'Ver solução')
+  await p.getByLabel('Sair').tap()
+  await expect(p.locator('.habit')).toContainText('Dia garantido')
+})

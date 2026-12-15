@@ -1,3 +1,4 @@
+import { Offline } from './Offline'
 import { lazy, Suspense } from 'react'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -581,6 +582,7 @@ function App() {
           </div>
           <p role="status">{message}</p>
           <p className="foot">{offline}</p>
+          <Offline />
         </>
       )}
       <nav>

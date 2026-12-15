@@ -1,3 +1,4 @@
+import { Listen } from './Listen'
 import { useEffect, useRef, useState } from 'react'
 import { Chess, type Move } from 'chess.js'
 import { Board, position, describe, san } from './Board'
@@ -56,7 +57,10 @@ export function Bot({ exit }: { exit: () => void }) {
   const over = ended || board.isGameOver()
   const highlights = [...moments].sort((a, b) => b.lost - a.lost).slice(0, 5)
   const showing = review === undefined ? undefined : highlights[review]
-  const latest = moments.at(-1)
+  const latest = moments
+    .slice(-2)
+    .reverse()
+    .find((m) => m.lost >= 110)
   const myTurn = board.turn() === side
   useEffect(() => {
     if (!started) return
@@ -85,7 +89,11 @@ export function Bot({ exit }: { exit: () => void }) {
           const lost =
             prev.pv[0] === current.last.lan
               ? 0
-              : Math.max(0, Math.min(1500, prev.score) + Math.min(1500, score))
+              : Math.max(
+                  0,
+                  Math.max(-1500, Math.min(1500, prev.score)) +
+                    Math.max(-1500, Math.min(1500, score)),
+                )
           const moment = {
             at: moves.length,
             fen: current.last.before,
@@ -235,7 +243,10 @@ export function Bot({ exit }: { exit: () => void }) {
               {last && <p className="habit">{describe(last)}</p>}
               {speak && latest && latest.lost >= 110 && (
                 <div className="notice">
-                  <strong>Momento crítico</strong>
+                  <div className="between">
+                    <strong>Momento crítico</strong>
+                    <Listen text={summary(latest)} />
+                  </div>
                   <p>{summary(latest)}</p>
                 </div>
               )}
