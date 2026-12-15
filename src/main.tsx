@@ -8,7 +8,7 @@ import {
   Flame,
   ArrowRight,
   ChevronRight,
-  Check,
+  Crown,
   Timer,
   Zap,
   Crosshair,
@@ -31,6 +31,10 @@ import {
   decode,
   byId,
   key,
+  legacyKey,
+  active,
+  studyLine,
+  target,
   localDate,
   queue,
   record,
@@ -42,10 +46,15 @@ import {
 } from './progress'
 import { Exercise, Study, Head } from './Lesson'
 import { Piece } from './Board'
+import { Settings } from './Settings'
+import { Final } from './Final'
+import finals from './finals.json'
+import { terms } from './ideas'
 import './style.css'
+import './theme.css'
 
-const tabs = ['Hoje', 'Aberturas', 'Treinar', 'Evolução']
-const icons = [House, BookOpen, Dumbbell, ChartNoAxesColumn]
+const tabs = ['Hoje', 'Aberturas', 'Treinar', 'Evolução', 'Finais']
+const icons = [House, BookOpen, Dumbbell, ChartNoAxesColumn, Crown]
 const slots = ['Aquecimento', 'Melhor jogada', 'Puna o erro', 'Estratégia', 'Desafio final']
 const subtitles = [
   'Mate em um lance',
@@ -80,7 +89,7 @@ function Mascot() {
 }
 function init() {
   try {
-    const raw = localStorage.getItem(key)
+    const raw = localStorage.getItem(key) ?? localStorage.getItem(legacyKey)
     return { data: raw ? decode(raw) : fresh(), error: '' }
   } catch {
     return {
@@ -98,6 +107,7 @@ function App() {
   const [today, date] = useState(() => localDate())
   const [tab, go] = useState(0)
   const [run, train] = useState<Run>()
+  const [ending, endgame] = useState<number>()
   const [opening, study] = useState<Opening>()
   const [offline, status] = useState('Preparando exercícios offline…')
   useEffect(() => {
@@ -119,7 +129,7 @@ function App() {
   const days = streak(data, today)
   const pending = session.ids.filter((id) => !session.done.includes(id))
   const review =
-    byId.get(session.ids[4])!.group !== 4 ||
+    !!data.stats[session.ids[4]]?.stage ||
     (!!data.stats[session.ids[4]]?.due && data.stats[session.ids[4]].due! <= today)
   useEffect(() => {
     const check = () => date(localDate())
@@ -141,6 +151,7 @@ function App() {
     }
   }
   function exit() {
+    endgame(undefined)
     train(undefined)
     study(undefined)
     date(localDate())
@@ -193,13 +204,27 @@ function App() {
       notify('Backup inválido. Seu progresso foi preservado.')
     }
   }
+  if (ending !== undefined)
+    return (
+      <Final
+        index={ending}
+        exit={exit}
+        complete={(id) =>
+          save({
+            ...data,
+            activity: active(data, today),
+            finals: [...new Set([...data.finals, id])],
+          })
+        }
+      />
+    )
   if (opening)
     return (
       <main className="lesson">
         <Study
           o={opening}
           exit={exit}
-          complete={() => save({ ...data, openings: [...new Set([...data.openings, opening.id])] })}
+          complete={(clean) => save(studyLine(data, today, opening.id, clean))}
         />
         {warning}
       </main>
@@ -228,7 +253,17 @@ function App() {
           next={() => {
             if (last) exit()
             else {
-              train({ ...run, i: run.i + 1 })
+              const ids = run.daily
+                ? run.ids
+                : [
+                    ...run.ids.slice(0, run.i + 1),
+                    ...queue(
+                      data,
+                      run.day,
+                      run.ids.slice(run.i + 1).map((x) => byId.get(x)!),
+                    ).map((item) => item.id),
+                  ]
+              train({ ...run, ids, i: run.i + 1 })
               top()
             }
           }}
@@ -249,7 +284,12 @@ function App() {
           </span>
           Chess Habit
         </div>
-        <button onClick={() => navigate(3)} aria-label={days + ' dias de sequência'}>
+        <Settings />
+        <button
+          className="heat"
+          onClick={() => navigate(3)}
+          aria-label={days + ' dias de sequência'}
+        >
           <Flame />
           {days}
         </button>
@@ -285,6 +325,16 @@ function App() {
               <ArrowRight />
             </button>
           </section>
+          <p className="habit">
+            {data.activity[today]
+              ? '✓ Dia garantido! ' +
+                (count === 5
+                  ? session.missed.length
+                    ? 'Amanhã revisamos ' + session.missed.length + ' com calma.'
+                    : 'Tudo sem ajuda!'
+                  : 'Continue se quiser.')
+              : 'Um exercício já conta para a sequência.'}
+          </p>
           <div className="listTitle">
             <h2>{count === 5 ? 'Treino concluído' : 'Seu treino'}</h2>
             <span>{count === 5 ? 'Até amanhã!' : 'Iniciante'}</span>
@@ -312,7 +362,9 @@ function App() {
                           : 'Concluído · Refazer'
                         : repeat
                           ? byId.get(id)!.theme
-                          : subtitles[i]}
+                          : i === 4 && byId.get(id)!.group === 0
+                            ? 'Mais um mate em 1'
+                            : subtitles[i]}
                     </small>
                   </div>
                   {done ? <CheckCircle2 className="ok" /> : <ChevronRight />}
@@ -326,28 +378,80 @@ function App() {
         <>
           <h1>Aberturas</h1>
           <p>Veja a ideia de cada lance. Depois, repita os cinco lances da sua cor no tabuleiro.</p>
-          {openings.map((o) => (
-            <button
-              key={o.id}
-              className={'opening ' + o.id}
-              onClick={() => {
-                study(o)
-                top()
-              }}
-            >
-              <span className="kicker">
-                {o.side === 'w' ? 'Brancas' : 'Pretas'}{' '}
-                {data.openings.includes(o.id) && ' · Concluída'}
-              </span>
-              <h2>{o.name}</h2>
-              <p>{o.plan}</p>
-              <b>
-                {data.openings.includes(o.id) ? 'Estudar de novo' : 'Aprender'}
-                <ArrowRight />
-              </b>
-              <Piece type={o.side === 'w' ? 'b' : 'p'} white={o.side === 'w'} />
-            </button>
+          {['w', 'b'].map((c) => (
+            <section className="repertoire" key={c}>
+              <h2>{c === 'w' ? 'Com as brancas' : 'Com as pretas'}</h2>
+              {openings
+                .filter((o) => o.side === c)
+                .map((o) => (
+                  <button
+                    key={o.id}
+                    className={'opening ' + (o.side === 'b' ? 'caro' : 'italiana')}
+                    onClick={() => {
+                      study(o)
+                      top()
+                    }}
+                  >
+                    <span className="kicker">
+                      {o.side === 'w' ? 'Brancas' : 'Pretas'}{' '}
+                      {data.openings.includes(o.id) &&
+                        (data.practice[o.id]?.due
+                          ? data.practice[o.id].due! <= today
+                            ? ' · Revisar hoje'
+                            : ' · Revisar em ' +
+                              data.practice[o.id].due!.slice(5).split('-').reverse().join('/')
+                          : ' · Concluída')}
+                    </span>
+                    <h2>{o.name}</h2>
+                    <p>{o.plan}</p>
+                    <b>
+                      {data.openings.includes(o.id) ? 'Estudar de novo' : 'Aprender'}
+                      <ArrowRight />
+                    </b>
+                    <Piece type={o.side === 'w' ? 'b' : 'p'} white={o.side === 'w'} />
+                  </button>
+                ))}
+            </section>
           ))}
+        </>
+      )}
+      {tab === 4 && (
+        <>
+          <h1>Finais básicos</h1>
+          <p>Comece com três peças. Você joga de brancas, um lance por vez.</p>
+          <section className="list">
+            {finals.map((f, i) => (
+              <button
+                key={f.id}
+                onClick={() => {
+                  endgame(i)
+                  top()
+                }}
+              >
+                <Badge i={i} />
+                <div>
+                  <b>{f.name}</b>
+                  <small>{f.plan}</small>
+                </div>
+                {data.finals.includes(f.id) ? <CheckCircle2 className="ok" /> : <ChevronRight />}
+              </button>
+            ))}
+          </section>
+          <div className="listTitle">
+            <h2>Posições de partidas</h2>
+          </div>
+          <section className="list">
+            {['Promoção', 'Finais de peões'].map((t, i) => (
+              <button key={t} onClick={() => free(t)}>
+                <Badge i={i + 3} />
+                <div>
+                  <b>{t}</b>
+                  <small>{i ? 'Desafio · rei e peões' : 'Avance até a última casa'}</small>
+                </div>
+                <ChevronRight />
+              </button>
+            ))}
+          </section>
         </>
       )}
       {tab === 2 && (
@@ -362,7 +466,16 @@ function App() {
                   <Badge i={i} />
                   <div>
                     <b>{t}</b>
-                    <small>{set.length} exercícios</small>
+                    <small>
+                      {terms[t]}
+                      <br />
+                      {set.length} exercícios ·{' '}
+                      {target(data, t) < 600
+                        ? 'Fundamentos'
+                        : target(data, t) < 850
+                          ? 'Prática'
+                          : 'Desafio'}
+                    </small>
                   </div>
                   <ChevronRight />
                 </button>
@@ -390,8 +503,8 @@ function App() {
             ))}
           </div>
           <p>
-            Complete os cinco exercícios para contar o dia. Erros e dicas entram na revisão a partir
-            de amanhã.
+            Um exercício ou uma linha repetida já conta para o dia. Erros e dicas entram na revisão
+            a partir de amanhã.
           </p>
           <h2>Acertos por tema</h2>
           <p>Conta como acerto resolver sem ajuda nem erro.</p>
@@ -445,7 +558,8 @@ function App() {
         </>
       )}
       <nav>
-        {tabs.map((t, i) => {
+        {[0, 1, 4, 2, 3].map((i) => {
+          const t = tabs[i]
           const Icon = icons[i]
           return (
             <button

@@ -1,51 +1,12 @@
 import { useState, useEffect } from 'react'
 import { type Move } from 'chess.js'
-import {
-  ArrowRight,
-  Check,
-  Lightbulb,
-  Volume2,
-  X,
-  RotateCcw,
-  Square,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react'
+import { ArrowRight, Check, Lightbulb, X, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Board, describe, san, position } from './Board'
 import { type Puzzle, type Opening } from './progress'
 
-function Listen({ text }: { text: string }) {
-  const [status, set] = useState('')
-  useEffect(() => {
-    set('')
-    return () => window.speechSynthesis?.cancel()
-  }, [text])
-  function speak() {
-    const synth = window.speechSynthesis
-    if (!synth || !window.SpeechSynthesisUtterance) return set('Voz indisponível')
-    synth.cancel()
-    if (status === 'Parar') return set('')
-    const speech = new SpeechSynthesisUtterance(text.replace(/\b([a-h])([1-8])\b/g, '$1 $2'))
-    const voices = synth
-      .getVoices()
-      .filter((v) => v.lang.toLowerCase().startsWith('pt') && v.localService)
-    const voice = voices.find((v) => v.lang.toLowerCase().includes('br')) || voices[0]
-    if (voice) speech.voice = voice
-    speech.lang = voice?.lang || 'pt-BR'
-    speech.rate = 0.94
-    speech.onend = () => set('')
-    speech.onerror = () => set('Voz indisponível')
-    set('Parar')
-    synth.speak(speech)
-  }
-  return (
-    <button className="listen" onClick={speak}>
-      {status === 'Parar' ? <Square /> : <Volume2 />}
-      {status || 'Ouvir'}
-    </button>
-  )
-}
-
+import { Listen } from './Listen'
+import { question, terms } from './ideas'
+import { unlock } from './sound'
 export function Head({
   title,
   exit,
@@ -91,7 +52,16 @@ type PuzzleProps = {
 export function Exercise({ p, missed, report, next, label }: PuzzleProps) {
   const [index, setIndex] = useState(1)
   const [error, setError] = useState('')
-  const [help, setHelp] = useState(false)
+  const [help, setHelp] = useState(0)
+  const [answer, choose] = useState('')
+  const plan = question(p)
+  const waiting = plan && !answer
+  const replying = index % 2 === 0
+  useEffect(() => {
+    if (!replying) return
+    const timer = setTimeout(() => setIndex((n) => n + 1), 470)
+    return () => clearTimeout(timer)
+  }, [replying])
   const [failed, fail] = useState(missed)
   const [finished, finish] = useState(false)
   const [replay, show] = useState({ line: p.moves, step: p.moves.length })
@@ -109,7 +79,6 @@ export function Exercise({ p, missed, report, next, label }: PuzzleProps) {
     fail(assisted)
     show({ line, step: line.length })
     report(assisted ? 'assisted' : 'solved')
-    goTop()
   }
   function play(m: Move) {
     if (m.lan !== p.moves[index]) {
@@ -121,140 +90,210 @@ export function Exercise({ p, missed, report, next, label }: PuzzleProps) {
         describe(m) +
           '. ' +
           (reply ? 'Uma resposta forte seria ' + describe(reply).toLowerCase() + '. ' : '') +
+          (reply && alt && alt.score < -29000
+            ? 'O rival tem mate forçado. '
+            : reply && p.group === 0
+              ? 'O rei escapou do mate imediato. '
+              : '') +
           'Tente outro lance.',
       )
       return
     }
     if (index === p.moves.length - 1) return end(failed)
     setError('')
-    setHelp(false)
-    setIndex(index + 2)
+    setHelp(0)
+    setIndex(index + 1)
   }
-  if (!finished)
-    return (
-      <>
-        <div className="taskLine">
-          <h2>
-            {index > 1
-              ? 'Agora, conclua!'
-              : p.group === 0
-                ? 'Dê mate em 1'
-                : p.group === 4
-                  ? 'Dê mate em 2'
-                  : 'Ache o melhor lance'}
-          </h2>
-          <Side white={side === 'w'} />
-        </div>
-        <Board
-          key={index}
-          board={board}
-          side={side}
-          last={last}
-          onMove={play}
-          hint={help ? p.moves[index] : undefined}
-        />
-        <div className="notice" aria-live="polite">
-          <strong>{index > 1 ? 'Boa! Resposta do rival' : 'Último lance do rival'}</strong>
-          <div>{describe(last!)}</div>
-          {error && <p className="error">{error}</p>}
-          {help && <p>Comece pela peça em {p.moves[index].slice(0, 2)}. Ela está destacada.</p>}
-        </div>
-        <div className="pair">
-          <button
-            className="secondary"
-            onClick={() => {
-              miss()
-              setHelp(true)
-            }}
-          >
-            <Lightbulb />
-            Dica
-          </button>
-          <button className="secondary" onClick={() => end(true)}>
-            Ver solução
-          </button>
-        </div>
-        <p className="foot">
-          Toque na peça e depois no destino. Com ajuda ou erro, a posição volta para revisão.
-        </p>
-      </>
-    )
   const moves = position(replay.line, p.fen).history
-  const correct = replay.line[1] === p.moves[1]
+  const correct = replay.line.every((m, i) => m === p.moves[i])
   function view(line: string[], step: number) {
     show({ line, step })
     goTop()
   }
   return (
     <>
-      <div className="taskLine">
-        <h2>{failed || missed ? 'Vamos revisar' : 'Muito bem!'}</h2>
-        <Listen text={p.why + ' ' + p.errors + ' ' + p.lesson} />
+      <div className="taskLine" data-puzzle={p.id}>
+        {finished ? (
+          <>
+            <h2>{failed || missed ? 'Vamos revisar' : 'Muito bem!'}</h2>
+            <Listen clip={p.id} text={p.why} />
+          </>
+        ) : (
+          <>
+            <h2>
+              {waiting
+                ? 'Pense antes'
+                : replying
+                  ? 'Boa jogada!'
+                  : index > 1
+                    ? 'Agora, conclua!'
+                    : p.group === 0
+                      ? 'Dê mate em 1'
+                      : p.group === 4
+                        ? 'Dê mate em 2'
+                        : 'Ache o melhor lance'}
+            </h2>
+            <Side white={side === 'w'} />
+          </>
+        )}
       </div>
-      <div className="replay">
-        <Board board={board} side={side} last={last} />
-      </div>
-      <div className="viewer">
-        <button
-          aria-label="Lance anterior"
-          disabled={replay.step <= 1}
-          onClick={() => view(replay.line, replay.step - 1)}
-        >
-          <ChevronLeft />
-        </button>
-        <div>
-          <b>
-            {replay.step === 1 ? 'Posição inicial' : correct ? 'Solução' : 'Alternativa'} ·{' '}
-            {replay.step - 1}/{moves.length - 1}
-          </b>
-          <div>{describe(history.at(-1)!)}</div>
-        </div>
-        <button
-          aria-label="Lance seguinte"
-          disabled={replay.step === moves.length}
-          onClick={() => view(replay.line, replay.step + 1)}
-        >
-          <ChevronRight />
-        </button>
-      </div>
-      <article>
-        <h2>{p.title}</h2>
-        <button className="line" onClick={() => view(p.moves, 1)}>
-          <RotateCcw />
-          Rever {position(p.moves, p.fen).history.slice(1).map(san).join(' · ')}
-        </button>
-        <h3>Por que funciona?</h3>
-        <p>{p.why}</p>
-        <h3>Por que não jogar assim?</h3>
-        <p>{p.errors}</p>
-        <div className="variants">
-          {p.steps[0].alts.map((a) => {
-            const line = [p.moves[0], ...a.pv.slice(0, 4)]
-            return (
-              <button key={line[1]} className="line" onClick={() => view(line, 2)}>
-                {position(line, p.fen).history.slice(1, 3).map(san).join(' → ')}
-                <ChevronRight />
+      <Board
+        board={board}
+        side={side}
+        last={last}
+        onMove={finished || waiting || replying ? undefined : play}
+        hint={
+          finished
+            ? replay.line[replay.step]?.slice(0, 4)
+            : help >= 2
+              ? p.moves[index]?.slice(0, help === 2 ? 2 : 4)
+              : undefined
+        }
+      />
+      {!finished ? (
+        waiting ? (
+          <div className="notice quiz">
+            <strong>Qual é o plano nesta posição?</strong>
+            {plan.answers.map((a) => (
+              <button
+                key={a}
+                className="secondary"
+                data-answer={a}
+                onClick={() => {
+                  unlock()
+                  choose(a)
+                  if (a !== plan.right) miss()
+                }}
+              >
+                {a}
               </button>
-            )
-          })}
-        </div>
-        <div className="take">
-          <strong>
-            <Lightbulb />
-            Para lembrar
-          </strong>
-          {p.lesson}
-        </div>
-        <small>
-          Lichess · {p.id} · Rating do exercício {p.rating}
-        </small>
-      </article>
-      <div className="sticky">
-        <button className="primary" onClick={next}>
-          {label}
-          <ArrowRight />
-        </button>
-      </div>
+            ))}
+          </div>
+        ) : (
+          <>
+            <div className="notice" aria-live="polite">
+              <strong>
+                {replying ? 'Seu lance' : index > 1 ? 'Resposta do rival' : 'Último lance do rival'}
+              </strong>
+              <div>{describe(last!)}</div>
+              {answer && index === 1 && plan && (
+                <p>
+                  <b>
+                    {answer === plan.right ? 'Isso! ' : 'Quase. '}
+                    {plan.right}.
+                  </b>{' '}
+                  {terms[p.theme]}
+                </p>
+              )}
+              {error && <p className="error">{error}</p>}
+              {help > 0 && (
+                <p>
+                  {terms[p.theme]}{' '}
+                  {help >= 2 && 'Comece pela peça em ' + p.moves[index].slice(0, 2) + '. '}{' '}
+                  {help === 3 && 'Leve até ' + p.moves[index].slice(2, 4) + '.'}
+                </p>
+              )}
+            </div>
+            <div className="pair">
+              <button
+                className="secondary"
+                disabled={replying || help === 3}
+                onClick={() => {
+                  miss()
+                  setHelp(help + 1)
+                }}
+              >
+                <Lightbulb />
+                {['Dica', 'Ver peça', 'Ver destino', 'Com ajuda'][help]}
+              </button>
+              <button className="secondary" disabled={replying} onClick={() => end(true)}>
+                Ver solução
+              </button>
+            </div>
+            <p className="foot">
+              Toque na peça e no destino ou arraste. Com ajuda ou erro, a posição volta para
+              revisão.
+            </p>
+          </>
+        )
+      ) : (
+        <>
+          <div className="viewer">
+            <button
+              aria-label="Lance anterior"
+              disabled={replay.step <= 1}
+              onClick={() => view(replay.line, replay.step - 1)}
+            >
+              <ChevronLeft />
+            </button>
+            <div>
+              <b>
+                {replay.step === 1 ? 'Posição inicial' : correct ? 'Solução' : 'Alternativa'} ·{' '}
+                {replay.step - 1}/{moves.length - 1}
+              </b>
+              <div>{describe(history.at(-1)!)}</div>
+            </div>
+            <button
+              aria-label="Lance seguinte"
+              disabled={replay.step === moves.length}
+              onClick={() => view(replay.line, replay.step + 1)}
+            >
+              <ChevronRight />
+            </button>
+          </div>
+          <article>
+            <h2>{p.title}</h2>
+            <button className="line" onClick={() => view(p.moves, 1)}>
+              <RotateCcw />
+              Rever {position(p.moves, p.fen).history.slice(1).map(san).join(' · ')}
+            </button>
+            <p>
+              <b>{p.theme}.</b> {terms[p.theme]}
+            </p>
+            <h3>Por que funciona?</h3>
+            <p>{p.why}</p>
+            <h3>Por que não jogar assim?</h3>
+            <p>{p.errors}</p>
+            <div className="variants">
+              {p.steps.flatMap((part, i) =>
+                part.alts.map((a) => {
+                  const start = i * 2 + 1
+                  const line = [...p.moves.slice(0, start), ...a.pv.slice(0, 4)]
+                  return (
+                    <button
+                      key={start + a.pv[0]}
+                      className="line"
+                      onClick={() => view(line, start + 1)}
+                    >
+                      {position(line, p.fen)
+                        .history.slice(start, start + 2)
+                        .map(san)
+                        .join(' → ')}
+                      <ChevronRight />
+                    </button>
+                  )
+                }),
+              )}
+            </div>
+            <div className="take">
+              <strong>
+                <Lightbulb />
+                Para lembrar
+              </strong>
+              {p.lesson}
+            </div>
+            <small>
+              Lichess · {p.id} · Rating do exercício {p.rating}
+            </small>
+          </article>
+          <div className="sticky">
+            <button className="primary" onClick={next}>
+              {label}
+              <ArrowRight />
+            </button>
+          </div>
+        </>
+      )}
     </>
   )
 }
@@ -266,22 +305,40 @@ export function Study({
 }: {
   o: Opening
   exit: () => void
-  complete: () => void
+  complete: (clean: boolean) => void
 }) {
   const [repeat, start] = useState(false)
   const [step, set] = useState(1)
   const [info, say] = useState('')
+  const [assisted, help] = useState(false)
+  const [busy, wait] = useState(false)
+  useEffect(() => {
+    if (!busy) return
+    const timer = setTimeout(() => {
+      set((n) => n + 1)
+      wait(false)
+    }, 470)
+    return () => clearTimeout(timer)
+  }, [busy])
   const initial = o.side === 'w' ? 0 : 1
   const done = step > o.line.length
   const { board, last } = position(o.line.slice(0, step).map((x) => x[0]))
   function play(m: Move) {
-    if (m.lan !== o.line[step][0]) return say('Nesta linha, tente de novo. ' + o.line[step][1])
+    if (m.lan !== o.line[step][0]) {
+      help(true)
+      return say('Nesta linha, tente de novo. ' + o.line[step][1])
+    }
     say('')
-    if (step === o.line.length - 1) complete()
-    set(step + 2)
+    if (step === o.line.length - 1) {
+      complete(!assisted)
+      set(step + 2)
+    } else {
+      set(step + 1)
+      wait(true)
+    }
   }
   const note =
-    info ||
+    (busy ? o.line[step - 1][1] : info) ||
     (done
       ? o.plan
       : repeat
@@ -290,6 +347,7 @@ export function Study({
           : 'Jogue o primeiro lance das brancas.'
         : o.line[step - 1][1])
   function reset() {
+    help(false)
     set(initial)
     start(true)
     say('')
@@ -308,11 +366,10 @@ export function Study({
         <Side white={o.side === 'w'} />
       </div>
       <Board
-        key={step}
         board={board}
         side={o.side}
         last={last}
-        onMove={repeat && !done ? play : undefined}
+        onMove={repeat && !done && !busy ? play : undefined}
         hint={info ? o.line[step][0] : undefined}
       />
       <div className="notice">
@@ -324,13 +381,22 @@ export function Study({
                 ? 'Repita a linha'
                 : (last!.color === 'w' ? 'Brancas' : 'Pretas') + ' · ' + san(last!)}
           </b>
-          <Listen text={(!repeat ? describe(last!) + '. ' : '') + note} />
+          <Listen
+            clip={!repeat || info || busy ? o.id + '-' + (info ? step + 1 : step) : undefined}
+            text={note}
+          />
         </div>
         <p aria-live="polite">
           {!repeat && describe(last!) + '. '}
           {note}
         </p>
       </div>
+      {(done || (!repeat && step === o.line.length)) && (
+        <div className="take">
+          <strong>Cuidado com a armadilha</strong>
+          {o.trap}
+        </div>
+      )}
       {done ? (
         <div className="pair">
           <button className="secondary" onClick={reset}>
@@ -342,7 +408,14 @@ export function Study({
           </button>
         </div>
       ) : repeat ? (
-        <button className="secondary full" onClick={() => say(o.line[step][1])}>
+        <button
+          className="secondary full"
+          disabled={busy}
+          onClick={() => {
+            help(true)
+            say(o.line[step][1])
+          }}
+        >
           <Lightbulb />
           Ver dica
         </button>
@@ -354,7 +427,11 @@ export function Study({
           </button>
           <button
             className="primary"
-            onClick={step === o.line.length ? reset : () => set(step + 1)}
+            onClick={() => {
+              unlock()
+              if (step === o.line.length) reset()
+              else set(step + 1)
+            }}
           >
             {step === o.line.length ? 'Repetir linha' : 'Próximo'}
             <ArrowRight />
