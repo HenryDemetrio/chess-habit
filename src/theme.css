@@ -1,0 +1,335 @@
+:root {
+  --reserve: 0px;
+  --panel: white;
+  --soft: #efe9ff;
+  --sq: #9986c6;
+  --pale: #f5efff;
+}
+body:has(#netlify-toolbar, #nl-badge-frame, iframe[src*='netlify']) {
+  --reserve: 72px;
+}
+main:not(.lesson) {
+  padding-bottom: calc(102px + var(--reserve) + env(safe-area-inset-bottom));
+}
+nav {
+  padding-bottom: calc(7px + var(--reserve) + env(safe-area-inset-bottom));
+  background: var(--panel);
+}
+nav button {
+  min-width: 0;
+  font-size: clamp(10px, 2.9vw, 12px);
+  min-height: 46px;
+}
+.lesson {
+  padding-bottom: calc(24px + var(--reserve) + env(safe-area-inset-bottom));
+}
+.sticky {
+  bottom: calc(var(--reserve) + env(safe-area-inset-bottom));
+  padding: 10px 0 12px;
+}
+.brand .gear {
+  margin-left: auto;
+  margin-right: 12px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--purple);
+}
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  background: #1e164595;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+}
+.settings {
+  width: min(100%, 500px);
+  max-height: 92dvh;
+  overflow: auto;
+  padding: 20px 16px calc(24px + env(safe-area-inset-bottom) + var(--reserve));
+  background: var(--panel);
+  border-radius: 24px 24px 0 0;
+}
+.settings .between button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+fieldset {
+  border: 0;
+  margin: 14px 0 22px;
+  padding: 0;
+  display: flex;
+  gap: 5px;
+}
+legend {
+  font-weight: 900;
+  padding: 0;
+  margin-bottom: 8px;
+}
+fieldset button {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  place-content: center;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 7px 2px;
+  min-height: 46px;
+  font-size: 14px;
+}
+fieldset button[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--purple);
+  border-color: var(--purple);
+}
+fieldset i {
+  display: block;
+  width: 34px;
+  height: 24px;
+  background: conic-gradient(var(--sq) 25%, var(--pale) 0 50%, var(--sq) 0 75%, var(--pale) 0);
+  border-radius: 6px;
+  margin-bottom: 4px;
+}
+[data-board='Verde'] {
+  --sq: #769656;
+  --pale: #eeeed2;
+}
+[data-board='Madeira'] {
+  --sq: #b58059;
+  --pale: #f3d5a6;
+}
+[data-board='Azul'] {
+  --sq: #6386a6;
+  --pale: #dce9f0;
+}
+.light {
+  background: var(--pale);
+  color: var(--sq);
+}
+.dark {
+  background: var(--sq);
+}
+.board svg {
+  pointer-events: none;
+}
+.board .guide {
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  z-index: 3;
+  opacity: 0.92;
+}
+.board > button:active:not(:disabled) {
+  transform: none;
+}
+.board {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.habit {
+  font-size: 14px;
+  color: var(--purple);
+  margin: 14px 0 0;
+  text-align: center;
+  font-weight: 800;
+}
+.quiz button {
+  margin-top: 9px;
+  width: 100%;
+  min-height: 42px;
+}
+.repertoire > h2 {
+  margin: 12px 0;
+}
+.opening h2 {
+  width: 78%;
+  font-size: 23px;
+}
+.opening > svg {
+  width: 21%;
+  right: 2%;
+}
+.taskLine {
+  height: 42px;
+}
+.listen {
+  font-size: 13px;
+  white-space: nowrap;
+  gap: 4px;
+  padding: 8px;
+}
+@media (max-width: 355px) {
+  .brand div {
+    font-size: 19px;
+  }
+  .brand .gear {
+    margin-right: 6px;
+  }
+  .taskLine h2 {
+    font-size: 17px;
+  }
+  .taskLine .listen {
+    font-size: 12px;
+  }
+  .lessonHead {
+    font-size: 15px;
+  }
+  .sticky button {
+    min-height: 43px;
+  }
+}
+[data-mode='night'] {
+  color-scheme: dark;
+  --panel: #26243b;
+  --page: #181729;
+  --soft: #38305b;
+  --line: #403d58;
+  --purple: #c0aaff;
+  --muted: #bbb9d0;
+  color: #f6f3ff;
+}
+[data-mode='night']
+  :is(.list, .notice, .viewer button, .side, .promotion, .stats, .numbers > div, .secondary) {
+  background: var(--panel);
+  border-color: var(--line);
+  box-shadow: none;
+}
+[data-mode='night'] .hero {
+  background: linear-gradient(115deg, #312556, #4b387f);
+  border-color: #5b4598;
+}
+[data-mode='night'] .hero:before {
+  opacity: 0.24;
+}
+[data-mode='night']
+  :is(
+    .time,
+    .notice,
+    .side,
+    .notice strong,
+    .notice b,
+    .numbers b,
+    article p,
+    .opening p,
+    .promotion
+  ) {
+  color: #e5e4f6;
+}
+[data-mode='night'] :is(.meter, .kicker, .secondary) {
+  color: var(--purple);
+}
+[data-mode='night'] :is(.line, .listen, .listTitle span, .opening) {
+  background: var(--soft);
+  color: #f3ecff;
+  border-color: var(--line);
+}
+[data-mode='night'] :is(.take, .caro) {
+  background: #193d3e;
+  color: #acecd2;
+}
+[data-mode='night'] :is(.caro b, .caro .kicker, .list button > svg.ok) {
+  color: #86e8c2;
+}
+[data-mode='night'] .list button + button {
+  border-color: var(--line);
+}
+[data-mode='night'] nav button:not([aria-current]) {
+  color: var(--muted);
+}
+[data-mode='night'] :is(.notice .error, .error) {
+  color: #ffad9a;
+}
+[data-mode='night'] .side i {
+  border-color: #8c86a7;
+}
+[data-mode='night'] :is(.bar, .meter i:not(.filled)) {
+  background: #544c70;
+}
+[data-mode='night'] .meter .filled {
+  background: var(--purple);
+}
+[data-mode='night'] .heat {
+  background: #462d2f;
+  color: #ffbf7b;
+  border-color: #623e36;
+}
+.botCard {
+  margin-top: 16px;
+}
+.prof {
+  margin: 14px 0;
+}
+.prof > .line {
+  width: 100%;
+  justify-content: center;
+}
+.prof .notice {
+  overflow-wrap: anywhere;
+}
+.prof form {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0;
+}
+.prof input:not([type='checkbox']) {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--page);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  padding: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.prof label,
+.narrate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.narrate {
+  margin-bottom: 18px;
+}
+input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--purple);
+}
+.dialogue {
+  margin: 10px 0 14px;
+}
+.prof .foot {
+  text-align: left;
+  color: var(--muted);
+}
+/* Keep the reserved strip opaque even while reading a long explanation. */
+.sticky {
+  bottom: 0;
+  padding-bottom: calc(12px + var(--reserve) + env(safe-area-inset-bottom));
+}
+.lesson:has(.sticky) {
+  padding-bottom: 0;
+}
+@media (max-height: 900px) {
+  .habit + .listTitle {
+    margin: 12px 1px 8px;
+  }
+  .habit + .listTitle + .list button {
+    min-height: 59px;
+    padding: 6px 0;
+  }
+  .habit + .listTitle + .list .badge {
+    width: 39px;
+    height: 39px;
+  }
+}

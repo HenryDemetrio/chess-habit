@@ -1,27 +1,34 @@
 {
   "name": "chess-habit",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
     "preview": "vite preview",
     "test": "node scripts/check.mjs && node --experimental-strip-types --test scripts/*.test.mjs",
-    "test:mobile": "playwright test"
+    "test:mobile": "playwright test",
+    "lint": "biome lint src/*.tsx src/*.ts scripts/*.mjs netlify/functions/*.mjs && tsc --noEmit",
+    "predev": "node scripts/audio.mjs",
+    "prebuild": "node scripts/audio.mjs"
   },
   "dependencies": {
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
+    "@fontsource-variable/nunito": "^5.2.5",
+    "@netlify/blobs": "^11.1.13",
     "chess.js": "^1.4.0",
     "lucide-react": "^0.552.0",
-    "@fontsource-variable/nunito": "^5.2.5"
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@playwright/test": "^1.57.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "fflate": "^0.8.4",
+    "stockfish": "^19.0.2",
     "typescript": "~5.9.3",
-    "vite": "^7.3.0",
-    "@playwright/test": "^1.57.0"
+    "vite": "^7.3.0"
   }
 }

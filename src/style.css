@@ -141,7 +141,7 @@ nav,
   width: 29px;
   height: 29px;
 }
-.brand button {
+.brand .heat {
   background: #fff1dc;
   color: #aa490e;
   font-size: 17px;
@@ -151,7 +151,7 @@ nav,
   border-radius: 22px;
   border: 1px solid #ffe3bb;
 }
-.brand button svg,
+.brand .heat svg,
 .numbers div:first-child svg {
   stroke: #f5692e;
   fill: #ff993d;
@@ -678,10 +678,6 @@ input[type='file'] {
   text-align: center;
   font-size: 13px;
   margin: 18px 10px;
-}
-.replay {
-  max-width: min(100%, 40svh);
-  margin: auto;
 }
 .viewer {
   text-align: center;

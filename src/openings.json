@@ -5,25 +5,44 @@
     "side": "w",
     "plan": "Ataque f7 com o bispo e coloque o rei em segurança.",
     "line": [
-      ["e2e4", "O peão ocupa o centro, controla d5 e abre a diagonal do bispo de f1."],
-      ["e7e5", "As pretas equilibram o centro e passam a controlar d4."],
-      ["g1f3", "O cavalo sai para uma casa central e ataca o peão de e5."],
-      ["b8c6", "O cavalo preto defende e5 e também controla d4."],
+      [
+        "e2e4",
+        "O peão ocupa o centro, controla d5 e abre a diagonal do bispo de f1."
+      ],
+      [
+        "e7e5",
+        "As pretas equilibram o centro e passam a controlar d4."
+      ],
+      [
+        "g1f3",
+        "O cavalo sai para uma casa central e ataca o peão de e5."
+      ],
+      [
+        "b8c6",
+        "O cavalo preto defende e5 e também controla d4."
+      ],
       [
         "f1c4",
         "Este é o lance da Italiana. O bispo mira f7, que por enquanto só o rei preto protege."
       ],
-      ["f8c5", "As pretas fazem o mesmo do outro lado. Agora o bispo delas mira f2."],
+      [
+        "f8c5",
+        "As pretas fazem o mesmo do outro lado. Agora o bispo delas mira f2."
+      ],
       [
         "d2d3",
         "O peão defende e4 e abre espaço para o bispo de c1. Você prepara o jogo com calma."
       ],
-      ["g8f6", "O cavalo ataca e4. O peão de d3 já protege essa casa."],
+      [
+        "g8f6",
+        "O cavalo ataca e4. O peão de d3 já protege essa casa."
+      ],
       [
         "e1g1",
         "No roque curto, o rei vai de e1 para g1 e a torre vai para f1. O rei sai do centro antes de as colunas se abrirem."
       ]
-    ]
+    ],
+    "trap": "Sair com o bispo para c4 não significa que já dá para tomar em f7. Conte os defensores antes de sacrificar."
   },
   {
     "id": "caro",
@@ -31,21 +50,328 @@
     "side": "b",
     "plan": "Prepare d5 e desenvolva o bispo antes de fechar a diagonal.",
     "line": [
-      ["e2e4", "As brancas ocupam o centro e controlam d5. Você vai disputar essa casa."],
-      ["c7c6", "O peão em c6 protege d5. É a preparação característica da Caro-Kann."],
-      ["d2d4", "Com dois peões lado a lado, as brancas ganham espaço no centro."],
-      ["d7d5", "Agora ataque e4. O peão de c6 pode recapturar em d5 se as brancas trocarem."],
-      ["e4e5", "As brancas escolhem a variante do avanço. O peão de e5 tira f6 do seu cavalo."],
+      [
+        "e2e4",
+        "As brancas ocupam o centro e controlam d5. Você vai disputar essa casa."
+      ],
+      [
+        "c7c6",
+        "O peão em c6 protege d5. É a preparação característica da Caro-Kann."
+      ],
+      [
+        "d2d4",
+        "Com dois peões lado a lado, as brancas ganham espaço no centro."
+      ],
+      [
+        "d7d5",
+        "Agora ataque e4. O peão de c6 pode recapturar em d5 se as brancas trocarem."
+      ],
+      [
+        "e4e5",
+        "As brancas escolhem a variante do avanço. O peão de e5 tira f6 do seu cavalo."
+      ],
       [
         "c8f5",
         "Traga o bispo para fora antes de jogar e6. Depois disso o peão de e6 bloquearia a diagonal de saída."
       ],
-      ["g1f3", "O cavalo branco protege os peões de d4 e e5 e prepara o roque."],
-      ["e7e6", "Reforce d5 e abra a diagonal do bispo de f8. O outro bispo já está livre em f5."],
-      ["f1e2", "As brancas tiram o bispo do caminho e ficam prontas para o roque curto."],
+      [
+        "g1f3",
+        "O cavalo branco protege os peões de d4 e e5 e prepara o roque."
+      ],
+      [
+        "e7e6",
+        "Reforce d5 e abra a diagonal do bispo de f8. O outro bispo já está livre em f5."
+      ],
+      [
+        "f1e2",
+        "As brancas tiram o bispo do caminho e ficam prontas para o roque curto."
+      ],
       [
         "c6c5",
         "Ataque a base da cadeia de peões em d4. Se ela cair, o peão avançado em e5 perde um defensor."
+      ]
+    ],
+    "trap": "Se jogar e6 cedo demais nesta linha, seu próprio peão fecha a saída do bispo de c8."
+  },
+  {
+    "id": "espanhola",
+    "name": "Espanhola",
+    "side": "w",
+    "plan": "Pressione o cavalo que protege e5 e prepare o roque.",
+    "trap": "Trocar em c6 e pegar e5 logo depois pode permitir que a dama preta ataque o cavalo e o peão de e4.",
+    "line": [
+      [
+        "e2e4",
+        "O peão ocupa o centro e abre espaço para o bispo de f1."
+      ],
+      [
+        "e7e5",
+        "As pretas impedem o avanço do peão de e4 e controlam d4."
+      ],
+      [
+        "g1f3",
+        "O cavalo ataca e5 e deixa o rei mais perto do roque."
+      ],
+      [
+        "b8c6",
+        "O cavalo defende o peão atacado em e5."
+      ],
+      [
+        "f1b5",
+        "O bispo mira o defensor de e5. Essa pressão dá nome à Espanhola."
+      ],
+      [
+        "a7a6",
+        "O peão ataca o bispo e obriga você a escolher entre trocar e recuar."
+      ],
+      [
+        "b5a4",
+        "O bispo recua sem perder de vista o cavalo em c6."
+      ],
+      [
+        "g8f6",
+        "O cavalo preto entra em jogo com um ataque ao peão de e4."
+      ],
+      [
+        "e1g1",
+        "O roque tira o rei do centro. Se o cavalo tomar e4, a torre pode ir a e1 e atacá-lo."
+      ]
+    ]
+  },
+  {
+    "id": "dama",
+    "name": "Gambito da Dama",
+    "side": "w",
+    "plan": "Ofereça um peão lateral para disputar o centro.",
+    "trap": "O peão de c4 é uma oferta. Se for capturado, abrir a diagonal do bispo de f1 ajuda a recuperá-lo.",
+    "line": [
+      [
+        "d2d4",
+        "O peão ocupa o centro com a proteção da dama."
+      ],
+      [
+        "d7d5",
+        "As pretas seguram o avanço em d5 e controlam e4."
+      ],
+      [
+        "c2c4",
+        "Um gambito é uma oferta de material em troca de uma vantagem. Você oferece o peão de c4 para desviar o de d5."
+      ],
+      [
+        "e7e6",
+        "As pretas recusam a oferta e defendem d5 com outro peão."
+      ],
+      [
+        "b1c3",
+        "O cavalo aumenta a pressão sobre d5 e controla e4."
+      ],
+      [
+        "g8f6",
+        "O cavalo ajuda a guardar d5 e disputa e4."
+      ],
+      [
+        "c1g5",
+        "O bispo mira a dama por trás do cavalo. Se ele sair de f6, abre a diagonal até d8."
+      ],
+      [
+        "f8e7",
+        "O bispo se coloca entre o cavalo e a dama para desfazer essa pressão."
+      ],
+      [
+        "e2e3",
+        "Reforce d4 e abra a diagonal do bispo de f1. O bispo de g5 já saiu da cadeia de peões."
+      ]
+    ]
+  },
+  {
+    "id": "londres",
+    "name": "Sistema London",
+    "side": "w",
+    "plan": "Construa uma base de peões sem prender o bispo.",
+    "trap": "Quando o bispo sai de c1, b2 fica sem a defesa dele. Vigie ataques da dama preta por b6.",
+    "line": [
+      [
+        "d2d4",
+        "O peão ganha espaço e abre a diagonal do bispo de c1."
+      ],
+      [
+        "d7d5",
+        "As pretas também ocupam o centro e controlam e4."
+      ],
+      [
+        "g1f3",
+        "O cavalo protege d4 e libera g1 para o roque."
+      ],
+      [
+        "g8f6",
+        "O cavalo preto protege d5 e ajuda a controlar e4."
+      ],
+      [
+        "c1f4",
+        "O bispo sai antes de o peão ir para e3 e mira a casa e5."
+      ],
+      [
+        "e7e6",
+        "O peão reforça d5 e abre caminho ao bispo de f8."
+      ],
+      [
+        "e2e3",
+        "O peão protege d4 e o bispo em f4, além de liberar a diagonal do outro bispo."
+      ],
+      [
+        "c7c5",
+        "As pretas atacam d4 pela lateral para enfraquecer seu centro."
+      ],
+      [
+        "c2c3",
+        "Complete o triângulo de peões. Se as pretas trocarem em d4, você pode retomar com o peão de c3."
+      ]
+    ]
+  },
+  {
+    "id": "francesa",
+    "name": "Francesa",
+    "side": "b",
+    "plan": "Ataque a base da cadeia de peões brancos.",
+    "trap": "Evite empurrar o peão de c5 sem motivo. Em c4 ele deixa de pressionar d4.",
+    "line": [
+      [
+        "e2e4",
+        "As brancas ocupam espaço e controlam d5."
+      ],
+      [
+        "e7e6",
+        "Prepare o avanço para d5. O peão de e6 vai protegê-lo."
+      ],
+      [
+        "d2d4",
+        "As brancas formam uma dupla de peões no centro."
+      ],
+      [
+        "d7d5",
+        "Ataque e4 com o apoio do peão de e6."
+      ],
+      [
+        "e4e5",
+        "As brancas ganham espaço e tiram f6 do cavalo preto."
+      ],
+      [
+        "c7c5",
+        "Ataque d4, o peão que sustenta o de e5."
+      ],
+      [
+        "c2c3",
+        "As brancas dão outro apoio a d4 para poder recapturar nessa casa."
+      ],
+      [
+        "b8c6",
+        "O cavalo aumenta a pressão sobre d4 sem bloquear seu peão de c5."
+      ],
+      [
+        "g1f3",
+        "O cavalo branco defende d4 e e5."
+      ],
+      [
+        "d8b6",
+        "A dama pressiona b2 e mira d4 por trás do peão de c5. A troca em d4 pode abrir essa diagonal."
+      ]
+    ]
+  },
+  {
+    "id": "siciliana",
+    "name": "Siciliana",
+    "side": "b",
+    "plan": "Troque um peão lateral por um peão central e pressione e4.",
+    "trap": "O peão de d6 ajuda a controlar e5. Se esquecer esse avanço, o peão branco pode expulsar o cavalo de f6.",
+    "line": [
+      [
+        "e2e4",
+        "As brancas ocupam o centro e abrem caminho para o bispo."
+      ],
+      [
+        "c7c5",
+        "O peão lateral controla d4 sem imitar o avanço branco."
+      ],
+      [
+        "g1f3",
+        "O cavalo controla d4 e prepara o avanço do peão da dama."
+      ],
+      [
+        "d7d6",
+        "O peão protege c5 e controla e5 antes da saída do cavalo de g8."
+      ],
+      [
+        "d2d4",
+        "As brancas oferecem a troca para abrir o centro."
+      ],
+      [
+        "c5d4",
+        "Troque o peão da coluna c por um peão central. Sua torre poderá usar a coluna c mais tarde."
+      ],
+      [
+        "f3d4",
+        "O cavalo recupera o peão e se instala no centro."
+      ],
+      [
+        "g8f6",
+        "O cavalo ataca e4 e obriga as brancas a pensar na defesa."
+      ],
+      [
+        "b1c3",
+        "O segundo cavalo protege o peão de e4."
+      ],
+      [
+        "b8c6",
+        "Entre no jogo atacando o cavalo de d4. Se houver troca em c6, o peão de b7 pode recapturar."
+      ]
+    ]
+  },
+  {
+    "id": "escandinava",
+    "name": "Escandinava",
+    "side": "b",
+    "plan": "Desafie o centro de imediato e retire a dama do ataque.",
+    "trap": "Evite gastar vários lances caçando peões com a dama. Cada ataque contra ela ajuda o rival a colocar peças em jogo.",
+    "line": [
+      [
+        "e2e4",
+        "As brancas ocupam o centro e controlam d5."
+      ],
+      [
+        "d7d5",
+        "Ataque o peão de e4 de imediato. Se ele capturar, sua dama pode retomar."
+      ],
+      [
+        "e4d5",
+        "As brancas aceitam a troca e tiram seu peão do centro."
+      ],
+      [
+        "d8d5",
+        "Recupere o peão com a dama. Fique atento ao cavalo que pode atacá-la."
+      ],
+      [
+        "b1c3",
+        "O cavalo entra no jogo atacando a dama em d5."
+      ],
+      [
+        "d5a5",
+        "A dama sai do ataque e mira o cavalo de c3 pela diagonal que leva ao rei."
+      ],
+      [
+        "d2d4",
+        "As brancas montam um centro de peões e abrem a diagonal do bispo de c1."
+      ],
+      [
+        "g8f6",
+        "O cavalo controla e4 e d5, duas casas centrais."
+      ],
+      [
+        "g1f3",
+        "O cavalo das brancas defende d4 e prepara o roque."
+      ],
+      [
+        "c7c6",
+        "O peão controla d5 e libera c7 como casa de recuo para a dama."
       ]
     ]
   }
