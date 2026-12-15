@@ -216,3 +216,4 @@ export function decode(raw: string): Progress {
   }
   return p
 }
+export { puzzles, openings }

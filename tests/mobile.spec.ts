@@ -233,3 +233,52 @@ test('MP3 streamed by range and available offline', async ({ page: p, context })
   await context.setOffline(true)
   expect(await get()).toEqual([206, 'audio/mpeg', 20])
 })
+test('bot WASM, review and offline play', async ({ page: p, context }) => {
+  await ready(p)
+  await tap(p, 'Treinar')
+  await tap(p, 'Jogar com o bot')
+  await tap(p, 'Comentar lances críticos')
+  await tap(p, 'Jogar agora')
+  for (let i = 0; i < 3; i++) {
+    await expect(p.locator('.taskLine')).toContainText('Sua vez', { timeout: 26000 })
+    const own = p.locator('.board button[aria-label*="das brancas"]')
+    for (const b of await own.all()) {
+      await b.tap()
+      if (await p.locator('.board .dot').count()) break
+    }
+    await p.locator('.board .dot').first().tap()
+  }
+  await expect(p.locator('.taskLine')).toContainText('Sua vez', { timeout: 26000 })
+  p.once('dialog', (d) => d.accept())
+  await tap(p, 'Encerrar e revisar')
+  await expect(p.locator('.variants button')).toHaveCount(5)
+  await p.locator('.variants button').first().tap()
+  await expect(p.locator('.guide')).toHaveCount(1)
+  await tap(p, 'Voltar ao treino')
+  await context.setOffline(true)
+  await tap(p, 'Jogar com o bot')
+  await tap(p, 'Pretas')
+  await p.getByLabel('Estrategista').tap()
+  await tap(p, 'Jogar agora')
+  await expect(p.locator('.taskLine')).toContainText('Sua vez', { timeout: 26000 })
+})
+test('professor uses a verified line, accepts a question and works without an API', async ({
+  page: p,
+}) => {
+  await ready(p)
+  await tap(p, 'Começar treino')
+  await tap(p, 'Perguntar ao professor')
+  await tap(p, 'Por que esse lance?')
+  await expect(p.locator('.dialogue p')).toContainText('mate')
+  await p
+    .getByPlaceholder('Por que o peão pode comer em c6?')
+    .fill('Por que o peão pode comer em c6?')
+  await p.getByRole('button', { name: 'Perguntar', exact: true }).tap()
+  await expect(p.locator('.dialogue p').last()).toContainText('diagonal')
+  await p.getByLabel('Sair').tap()
+  await tap(p, 'Aberturas')
+  await tap(p, 'Italiana')
+  await tap(p, 'Perguntar ao professor')
+  await tap(p, 'Por que esse lance?')
+  await expect(p.locator('.dialogue p')).toContainText('continuação possível', { timeout: 26000 })
+})

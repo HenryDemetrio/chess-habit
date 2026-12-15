@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -24,10 +25,10 @@ import {
   CalendarDays,
   Sparkles,
 } from 'lucide-react'
-import puzzles from './puzzles.json' with { type: 'json' }
-import openings from './openings.json' with { type: 'json' }
 import {
   fresh,
+  puzzles,
+  openings,
   decode,
   byId,
   key,
@@ -53,6 +54,7 @@ import { terms } from './ideas'
 import './style.css'
 import './theme.css'
 
+const Bot = lazy(() => import('./Bot').then((m) => ({ default: m.Bot })))
 const tabs = ['Hoje', 'Aberturas', 'Treinar', 'Evolução', 'Finais']
 const icons = [House, BookOpen, Dumbbell, ChartNoAxesColumn, Crown]
 const slots = ['Aquecimento', 'Melhor jogada', 'Puna o erro', 'Estratégia', 'Desafio final']
@@ -101,6 +103,7 @@ function init() {
 }
 
 function App() {
+  const [playing, playBot] = useState(false)
   const [boot] = useState(init)
   const [data, update] = useState(boot.data)
   const [warning, warn] = useState(boot.error)
@@ -217,6 +220,17 @@ function App() {
           })
         }
       />
+    )
+  if (playing)
+    return (
+      <Suspense fallback={<main>Preparando…</main>}>
+        <Bot
+          exit={() => {
+            playBot(false)
+            top()
+          }}
+        />
+      </Suspense>
     )
   if (opening)
     return (
@@ -457,6 +471,18 @@ function App() {
       {tab === 2 && (
         <>
           <h1>Treinar</h1>
+          <button
+            className="opening botCard"
+            onClick={() => {
+              playBot(true)
+              top()
+            }}
+          >
+            <span className="kicker">5 níveis · Sem relógio</span>
+            <h2>Jogar com o bot</h2>
+            <p>Uma partida com revisão de lances.</p>
+            <Piece type="r" white={false} />
+          </button>
           <p>Escolha um tema. Resolva no seu ritmo, sem mexer na meta do dia.</p>
           <section className="list">
             {themes.map((t, i) => {
