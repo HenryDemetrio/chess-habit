@@ -194,12 +194,22 @@ test('preferences, reserved bottom area, basic endings, saved activity and drag'
   await p.reload()
   await expect(p.locator('html')).toHaveAttribute('data-mode', 'night')
   await expect(p.locator('html')).toHaveAttribute('data-board', 'Madeira')
+  const bottomPadding = () => p.locator('nav').evaluate((nav) => getComputedStyle(nav).paddingBottom)
+  const normalPadding = parseFloat(await bottomPadding())
+  expect(normalPadding).toBeLessThanOrEqual(45)
+  const gear = p.getByRole('button', { name: 'Preferências' })
+  const button = (await gear.boundingBox())!
+  const icon = (await gear.locator('svg').boundingBox())!
+  expect(icon.x + icon.width / 2).toBeCloseTo(button.x + button.width / 2)
+  expect(icon.y + icon.height / 2).toBeCloseTo(button.y + button.height / 2)
   await p.evaluate(() => {
     const overlay = document.createElement('aside')
+    overlay.id = 'netlify-toolbar'
     overlay.style.cssText =
       'position:fixed;bottom:0;left:0;right:0;height:56px;background:red;z-index:9999999'
     document.body.append(overlay)
   })
+  expect(parseFloat(await bottomPadding()) - normalPadding).toBe(72)
   for (const tab of ['Evolução', 'Aberturas', 'Treinar', 'Hoje', 'Finais'])
     await p.locator('nav').getByText(tab).tap()
   await tap(p, 'Seu primeiro peão')
