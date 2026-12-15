@@ -266,3 +266,54 @@ fieldset i {
   color: #ffbf7b;
   border-color: #623e36;
 }
+.botCard {
+  margin-top: 16px;
+}
+.prof {
+  margin: 14px 0;
+}
+.prof > .line {
+  width: 100%;
+  justify-content: center;
+}
+.prof .notice {
+  overflow-wrap: anywhere;
+}
+.prof form {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0;
+}
+.prof input:not([type='checkbox']) {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--page);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  padding: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.prof label,
+.narrate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.narrate {
+  margin-bottom: 18px;
+}
+input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--purple);
+}
+.dialogue {
+  margin: 10px 0 14px;
+}
+.prof .foot {
+  text-align: left;
+  color: var(--muted);
+}

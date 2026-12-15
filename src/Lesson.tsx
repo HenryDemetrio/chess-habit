@@ -1,3 +1,4 @@
+import { Professor } from './Professor'
 import { useState, useEffect } from 'react'
 import { type Move } from 'chess.js'
 import { ArrowRight, Check, Lightbulb, X, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -210,6 +211,9 @@ export function Exercise({ p, missed, report, next, label }: PuzzleProps) {
                 Ver solução
               </button>
             </div>
+            {!replying && (
+              <Professor fen={board.fen()} line={step.best} note={p.why} assist={miss} />
+            )}
             <p className="foot">
               Toque na peça e no destino ou arraste. Com ajuda ou erro, a posição volta para
               revisão.
@@ -286,6 +290,7 @@ export function Exercise({ p, missed, report, next, label }: PuzzleProps) {
               Lichess · {p.id} · Rating do exercício {p.rating}
             </small>
           </article>
+          <Professor fen={board.fen()} note={correct ? p.why : p.errors} />
           <div className="sticky">
             <button className="primary" onClick={next}>
               {label}
@@ -391,6 +396,11 @@ export function Study({
           {note}
         </p>
       </div>
+      <Professor
+        fen={board.fen()}
+        note={repeat && !done ? o.line[step]?.[1] || o.plan : note}
+        assist={repeat && !done ? () => help(true) : undefined}
+      />
       {(done || (!repeat && step === o.line.length)) && (
         <div className="take">
           <strong>Cuidado com a armadilha</strong>
