@@ -6,3 +6,4 @@ test-results/
 .DS_Store
 .codex/
 public/voice/
+public/engine/
