@@ -1,0 +1,1 @@
+{"linter":{"rules":{"preset":"none","correctness":{"noUnreachable":"error","noUnusedVariables":"error","noUnusedImports":"error","useHookAtTopLevel":"error","noInvalidUseBeforeDeclaration":"error"},"suspicious":{"noDuplicateObjectKeys":"error","noDoubleEquals":"error","noArrayIndexKey":"warn"}}}}

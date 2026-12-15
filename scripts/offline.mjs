@@ -11,5 +11,12 @@ const worker = readFileSync('scripts/worker.js', 'utf8')
 const version = hash.update(worker).digest('hex').slice(0, 16)
 writeFileSync(
   'dist/sw.js',
-  worker.replace('VERSION', version).replace('FILES', JSON.stringify(files)),
+  worker
+    .replace('VERSION', version)
+    .replace(
+      'FILES',
+      JSON.stringify(
+        files.filter((path) => !path.startsWith('/voice/') && !path.startsWith('/engine/')),
+      ),
+    ),
 )

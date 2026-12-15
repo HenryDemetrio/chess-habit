@@ -21,6 +21,34 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(cacheName)
+      const url = new URL(req.url)
+      if (url.pathname.startsWith('/voice/') || url.pathname.startsWith('/engine/')) {
+        const hit = await cache.match(url.href)
+        // Cache the complete file, even when Safari first requests bytes 0-1.
+        const response = hit || (await fetch(url.href))
+        if (!response.ok || response.headers.get('content-type')?.includes('text/html'))
+          return new Response(null, { status: 404 })
+        if (!hit) await cache.put(url.href, response.clone()).catch(() => {})
+        const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range') || '')
+        if (!range) return response
+        const blob = await response.blob()
+        const start = Number(range[1]),
+          end = range[2] ? Math.min(Number(range[2]), blob.size - 1) : blob.size - 1
+        if (start > end)
+          return new Response(null, {
+            status: 416,
+            headers: { 'Content-Range': 'bytes */' + blob.size },
+          })
+        return new Response(blob.slice(start, end + 1), {
+          status: 206,
+          headers: {
+            'Content-Type': blob.type,
+            'Content-Range': 'bytes ' + start + '-' + end + '/' + blob.size,
+            'Accept-Ranges': 'bytes',
+            'Content-Length': String(end - start + 1),
+          },
+        })
+      }
       // Assets are identical for all same-origin clients, including CORS module requests.
       return (
         (await cache.match(req.mode === 'navigate' ? '/index.html' : req, { ignoreVary: true })) ||
